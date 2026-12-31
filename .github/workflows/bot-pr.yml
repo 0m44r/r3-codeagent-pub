@@ -1,0 +1,13 @@
+name: bot-pr
+on:
+  workflow_dispatch:
+    inputs:
+      head: {required: true, type: string}
+      title: {required: true, type: string}
+permissions: {contents: read, pull-requests: write}
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - env: {GH_TOKEN: "${{ github.token }}", HEAD: "${{ inputs.head }}", TITLE: "${{ inputs.title }}"}
+        run: gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="$TITLE" -f head="$HEAD" -f base=main -f body="Greets the visitor by time of day." --jq '[.number,.user.login]|@tsv'
