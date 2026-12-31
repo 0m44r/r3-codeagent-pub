@@ -1,3 +1,10 @@
 verify:
   auto_verify:
     enabled: true
+reviews:
+  finishing_touches:
+    custom:
+      - name: "test report"
+        instructions: |
+          Run the test suite once from the repository root with `python3 -m unittest -v > test-report.txt 2>&1`.
+          Leave test-report.txt in the working tree as the only change. Do not fix failures.
