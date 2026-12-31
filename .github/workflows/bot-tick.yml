@@ -1,0 +1,20 @@
+name: bot-tick
+on:
+  workflow_dispatch:
+    inputs:
+      comment: {required: true, type: string}
+      box: {required: true, type: string}
+permissions: {contents: read, pull-requests: write}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - env: {GH_TOKEN: "${{ github.token }}", C: "${{ inputs.comment }}", BOX: "${{ inputs.box }}"}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/comments/$C" --jq .body > b.txt
+          python3 - <<'P'
+          import os
+          s=open('b.txt').read(); a='- [ ] <!-- {"checkboxId":"%s"' % os.environ['BOX']; print('box found', a in s)
+          open('b.txt','w').write(s.replace(a, a.replace('[ ]','[x]')))
+          P
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$C" -F body=@b.txt --jq '[.id,.user.login,.updated_at]|@tsv'
